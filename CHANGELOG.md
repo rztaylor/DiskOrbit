@@ -136,6 +136,10 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Made DiskOrbit work in Safari, which previously reported that authentication
+  was required, by updating to Singleserve v0.2.3.
+- Stopped Quit from taking five seconds when the browser had left an unused
+  connection open.
 - Corrected the pinned GitHub checkout action revision so hosted validation and
   release jobs can start.
 - Made scan-target tests independent of host-specific standard folders and
@@ -179,8 +183,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Security
 
-- Raised the minimum source-build toolchain to Go 1.26.6 with Singleserve
-  v0.2.2, and updated the frontend build and test tools to releases that fix
+- Raised the minimum source-build toolchain to Go 1.26.12 with Singleserve
+  v0.2.3, and updated the frontend build and test tools to releases that fix
   published advisories.
 - Pinned GitHub Actions dependencies to resolved commits and granted release
   write permission only to the final publishing job.

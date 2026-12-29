@@ -29,7 +29,7 @@ Go process
   validated preferences     internal/settings
 ```
 
-Singleserve v0.2.1 is used through its public API. The frontend imports
+Singleserve v0.2.3 is used through its public API. The frontend imports
 `connect` from `/_singleserve/client.js` and uses the returned session for
 heartbeat, application requests, health, and Quit. DiskOrbit does not parse
 launch credentials, copy the client, persist authentication in browser
@@ -224,7 +224,7 @@ retained scan and node ID; Go reconstructs and validates the path before
 invoking Finder, Explorer, or `xdg-open` with an exact argument vector and no
 shell.
 
-## Lifecycle and upstream drain edge case
+## Lifecycle
 
 Closing the final tab triggers Singleserve heartbeat expiry and disconnect
 grace. `Ctrl+C` cancels the parent context. Explicit Quit first stops the client
@@ -232,15 +232,12 @@ heartbeat and aborts pending application fetches, then requests shutdown.
 Active scans share the application context and are cancelled and joined before
 cleanup; DiskOrbit leaves no daemon or orphan scanner.
 
-Chromium can leave an unused TCP connection in the pre-header `StateNew` state.
-Singleserve v0.2.1 uses the same five-second window for read-header timeout and
-graceful drain, so those deadlines can race after authenticated Quit even when
-no DiskOrbit request is active. DiskOrbit does not fork or silently modify the
-dependency. Its workaround is intentionally narrow: a drain deadline is
-tolerated only for Singleserve's authenticated browser-request shutdown reason
-and only when DiskOrbit's request tracker proves there are zero active
-application handlers. All other shutdown errors remain fatal.
+Browsers can leave an unused TCP connection open. Singleserve closes connections
+that never delivered a request shortly after shutdown begins, while requests
+being handled keep its five-second drain limit. DiskOrbit treats every shutdown
+error as fatal, and a regression test covers stopping with an unused connection.
 
-A generic Singleserve improvement could close idle `StateNew` connections
-before drain or stagger read-header and drain deadlines. That belongs upstream;
-the local guard remains documented and regression-tested until then.
+Safari and other WebKit browsers drop `Secure` cookies over loopback HTTP.
+Singleserve issues them a fallback session cookie only after its bootstrap page
+shows that the strict cookie was not stored. DiskOrbit has no browser-specific
+authentication code.

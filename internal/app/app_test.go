@@ -4,10 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -143,20 +143,58 @@ func TestRuntimeRejectsInvalidInitialPath(t *testing.T) {
 	}
 }
 
-func TestTolerableBrowserDrainIsNarrow(t *testing.T) {
+// Browsers open spare connections. Quitting must not wait for them or fail.
+func TestRunStopsPromptlyWithUnusedBrowserConnection(t *testing.T) {
 	t.Parallel()
-	requests := newRequestTracker()
-	deadline := fmt.Errorf("wrapped: %w", context.DeadlineExceeded)
-	if !tolerableBrowserDrain(singleserve.Result{Reason: singleserve.ShutdownBrowserRequest}, deadline, requests) {
-		t.Error("authenticated browser drain with no application requests was not tolerated")
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	launchURL := make(chan string, 1)
+	opener := singleserve.BrowserOpenerFunc(func(_ context.Context, target string) error {
+		launchURL <- target
+		return nil
+	})
+	done := make(chan error, 1)
+	go func() {
+		done <- Run(ctx, Options{Opener: opener})
+	}()
+
+	var target string
+	select {
+	case target = <-launchURL:
+	case err := <-done:
+		t.Fatalf("Run() stopped before opening the browser: %v", err)
+	case <-time.After(5 * time.Second):
+		t.Fatal("browser was not opened")
 	}
-	requests.paths["/api/scans"] = 1
-	if tolerableBrowserDrain(singleserve.Result{Reason: singleserve.ShutdownBrowserRequest}, deadline, requests) {
-		t.Error("drain with an active application request was tolerated")
+	parsed, err := url.Parse(target)
+	if err != nil {
+		t.Fatal(err)
 	}
-	delete(requests.paths, "/api/scans")
-	if tolerableBrowserDrain(singleserve.Result{Reason: singleserve.ShutdownContextCanceled}, deadline, requests) {
-		t.Error("context-cancelled drain was tolerated")
+	connection, err := net.Dial("tcp", net.JoinHostPort("127.0.0.1", parsed.Port()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer connection.Close()
+	// A handled request on a second connection proves the first was accepted.
+	response, err := http.Get("http://" + net.JoinHostPort("127.0.0.1", parsed.Port()) + "/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = response.Body.Close()
+
+	started := time.Now()
+	cancel()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("Run() after %v: %v", time.Since(started), err)
+		}
+		if elapsed := time.Since(started); elapsed > 3*time.Second {
+			t.Fatalf("Run() took %v to stop", elapsed)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("Run() did not stop")
 	}
 }
 

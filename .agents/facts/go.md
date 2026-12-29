@@ -2,7 +2,7 @@
 
 - Module: `github.com/rztaylor/diskorbit`; repository:
   `https://github.com/rztaylor/DiskOrbit`.
-- Minimum toolchain: Go 1.26.6, matching the supported Singleserve v0.2 line.
+- Minimum toolchain: Go 1.26.12, matching the supported Singleserve v0.2 line.
 - Entrypoint: `cmd/diskorbit`.
 - Hand-written implementation lives under `internal/`; no public `pkg/` API is
   currently intended.
