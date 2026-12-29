@@ -179,6 +179,9 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Security
 
+- Raised the minimum source-build toolchain to Go 1.26.6 with Singleserve
+  v0.2.2, and updated the frontend build and test tools to releases that fix
+  published advisories.
 - Pinned GitHub Actions dependencies to resolved commits and granted release
   write permission only to the final publishing job.
 - Blocked public tag publishing until an owner-selected `LICENSE` and matching
