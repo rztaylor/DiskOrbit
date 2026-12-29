@@ -35,7 +35,7 @@ authenticated status endpoint.
 
 ## Preserved follow-up context
 
-All planned successor milestones are implemented. A generic upstream
-Singleserve improvement for idle pre-header connections during graceful drain
-remains deferred; DiskOrbit's narrowly tested local guard is documented in
+All planned successor milestones are implemented. The
+upstream improvement for idle pre-header connections during graceful drain
+arrived in Singleserve v0.2.3, which replaced DiskOrbit's local guard. See
 `docs/architecture.md` and `docs/dev/decisions.md`.

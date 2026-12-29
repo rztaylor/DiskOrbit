@@ -83,12 +83,6 @@ func Run(ctx context.Context, options Options) error {
 
 	result, err := launch.Wait()
 	if err != nil {
-		if tolerableBrowserDrain(result, err, runtime.requests) {
-			if options.Debug {
-				fmt.Fprintln(stderr, "DiskOrbit forced closed an unused browser connection after authenticated Quit")
-			}
-			return nil
-		}
 		if options.Debug {
 			fmt.Fprintf(stderr, "DiskOrbit active application requests at shutdown: %s\n", runtime.requests.String())
 		}
@@ -98,10 +92,6 @@ func Run(ctx context.Context, options Options) error {
 		fmt.Fprintf(stdout, "DiskOrbit stopped: %s\n", result.Reason)
 	}
 	return nil
-}
-
-func tolerableBrowserDrain(result singleserve.Result, err error, requests *requestTracker) bool {
-	return result.Reason == singleserve.ShutdownBrowserRequest && errors.Is(err, context.DeadlineExceeded) && requests != nil && requests.Empty()
 }
 
 func newRuntime(ctx context.Context, options Options) (*runtime, error) {
@@ -228,12 +218,6 @@ func (t *requestTracker) String() string {
 	}
 	sort.Strings(paths)
 	return strings.Join(paths, ", ")
-}
-
-func (t *requestTracker) Empty() bool {
-	t.mu.Lock()
-	defer t.mu.Unlock()
-	return len(t.paths) == 0
 }
 
 func securityHeaders(next http.Handler) http.Handler {

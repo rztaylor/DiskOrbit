@@ -59,7 +59,7 @@ run the matching terminal archive to see the recovery URL and diagnostics.
 
 ## Run from source
 
-You need Go 1.26.6 or later in the 1.26 line, Node.js 22 or later, npm, and a
+You need Go 1.26.12 or later in the 1.26 line, Node.js 22 or later, npm, and a
 modern installed browser.
 
 ```sh

@@ -18,7 +18,7 @@ and credentials must never be exposed.
 
 ## Development setup
 
-Install Go 1.26.6 or later in the 1.26 line and Node.js 22 or later, then run:
+Install Go 1.26.12 or later in the 1.26 line and Node.js 22 or later, then run:
 
 ```sh
 npm --prefix frontend ci

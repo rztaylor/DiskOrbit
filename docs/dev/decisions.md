@@ -90,6 +90,9 @@ request shutdown reason and only when a request tracker proves no DiskOrbit
 handler is active; preserve all other errors. Prefer an upstream fix that
 closes idle `StateNew` connections or staggers the two deadlines.
 
+Superseded on 2026-12-29: Singleserve v0.2.3 closes unused connections during
+shutdown, so the guard was removed and every shutdown error is fatal again.
+
 ## 2026-08-07 — Native, tag-driven release matrix
 
 Build all six supported OS/architecture targets on matching GitHub-hosted

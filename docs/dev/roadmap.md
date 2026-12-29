@@ -26,8 +26,9 @@ release gates documented in
 [`release governance`](ops/release-governance.md) before tagging. Do not create
 a new implementation milestone merely to track release ceremony.
 
-The [`app-foundation`](roadmap-items/app-foundation.md) brief remains because it
-records the unresolved generic Singleserve drain improvement. The
+The [`app-foundation`](roadmap-items/app-foundation.md) brief remains as the
+record of lifecycle ownership; its deferred Singleserve drain improvement
+arrived in Singleserve v0.2.3. The
 [`bounded-scanner`](roadmap-items/bounded-scanner.md) brief remains because
 unique hard-link/clone ownership is explicitly deferred. Neither is active
 work.
