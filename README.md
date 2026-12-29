@@ -35,7 +35,7 @@ operation.
 
 ## Run from source
 
-You need Go 1.26.5 or later in the 1.26 line, Node.js 22 or later, npm, and a
+You need Go 1.26.6 or later in the 1.26 line, Node.js 22 or later, npm, and a
 modern installed browser.
 
 ```sh

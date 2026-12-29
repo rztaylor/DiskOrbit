@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Go 1.26.5 or later in the 1.26 line.
+- Go 1.26.6 or later in the 1.26 line.
 - Node.js 22 or later and npm for frontend build-time tooling.
 
 Install frontend dependencies once:
