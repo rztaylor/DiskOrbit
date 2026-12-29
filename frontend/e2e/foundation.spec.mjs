@@ -911,6 +911,35 @@ test("starts a local scan and renders progressive directory results", async ({
 	}
 });
 
+// Runs in the page. A pulse lasts 420 ms, too short to sample reliably from the
+// test process, so follow one pulse frame by frame and try the next if missed.
+function sampleValueDuringPulse() {
+	return new Promise((resolveSample, rejectSample) => {
+		const deadline = performance.now() + 10_000;
+		let trackedPulse;
+		let start;
+		function sample() {
+			const pulse = document.querySelector(".radial-centre__scan-pulse");
+			const value = document.querySelector(
+				".radial-centre__value",
+			)?.textContent;
+			const elapsed = pulse?.getAnimations()[0]?.currentTime ?? 0;
+			if (pulse && pulse !== trackedPulse && elapsed <= 220) {
+				trackedPulse = pulse;
+				start = value;
+			}
+			if (pulse && pulse === trackedPulse && elapsed > 220) {
+				resolveSample({ start, late: value });
+			} else if (performance.now() > deadline) {
+				rejectSample(new Error("No scan pulse was observed mid-animation"));
+			} else {
+				requestAnimationFrame(sample);
+			}
+		}
+		sample();
+	});
+}
+
 test("coordinates the live chart pulse with a consistent active-scan header", async ({
 	page,
 }) => {
@@ -1020,21 +1049,14 @@ test("coordinates the live chart pulse with a consistent active-scan header", as
 			"Scanning. The chart updates as files are measured.",
 		);
 		const pulse = page.locator(".radial-centre__scan-pulse");
-		await expect(pulse).toBeVisible();
 		await expect(page.locator(".radial-centre__scan-label")).toHaveText(
 			"Scanning",
 		);
 		const chartValue = page.locator(".radial-centre__value");
-		const valueBeforePulseLands = await chartValue.textContent();
-		await expect
-			.poll(async () => {
-				const currentTime =
-					(await pulse.evaluate(
-						(element) => element.getAnimations()[0]?.currentTime,
-					)) ?? 0;
-				return currentTime > 220 ? chartValue.textContent() : undefined;
-			})
-			.toBe(valueBeforePulseLands);
+		const pulseValues = await page.evaluate(sampleValueDuringPulse);
+		const valueBeforePulseLands = pulseValues.start;
+		expect(valueBeforePulseLands).toBeTruthy();
+		expect(pulseValues.late).toBe(valueBeforePulseLands);
 		const headerItemHeights = await Promise.all(
 			[".scan-root-context", ".header-coverage"].map(
 				async (selector) =>
