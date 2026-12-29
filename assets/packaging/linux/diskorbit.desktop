@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DiskOrbit
+Comment=Explore local disk usage as an interactive radial map
+Exec=diskorbit
+Icon=diskorbit
+Terminal=false
+Categories=Utility;
+StartupNotify=false

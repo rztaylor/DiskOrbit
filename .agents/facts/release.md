@@ -7,16 +7,22 @@
   `docs/dev/ops/release-governance.md`.
 - Release notes are curated from the matching changelog section, not raw commit
   history.
-- Intended artifacts: Windows, macOS, and Linux for amd64 and arm64, packaged
-  as one executable per target with SHA-256 checksums. Archive names use
-  `diskorbit_<version>_<os>_<arch>`; Windows uses `.zip`, while macOS and Linux
-  use `.tar.gz`.
-- Signing and notarisation are optional future enhancements and are not build
-  requirements. Checksums provide integrity but not publisher identity.
+- Intended artifacts: Windows, macOS, and Linux for amd64 and arm64, with both
+  a terminal archive and an additive desktop-launch package for each target.
+  Terminal names use `diskorbit_<version>_<os>_<arch>`; Windows uses `.zip`,
+  while macOS and Linux use `.tar.gz`. Desktop names add `_desktop.zip` for an
+  icon-bearing Windows GUI executable and macOS `.app`; Linux uses `.AppImage`.
+  A single `SHA256SUMS` covers all twelve downloads.
+- Publisher signing and notarisation are optional future enhancements and are not build
+  requirements. Checksums provide integrity but not publisher identity. The
+  macOS application is ad-hoc signed on macOS runners for bundle validity only.
 - Hosted workflow: `.github/workflows/release.yml`, triggered by `v*` tags. It
   validates policy and a real browser, builds on six native GitHub-hosted
-  runners, packages on Ubuntu, verifies checksums, and publishes with the
-  workflow token. Ordinary validation requires no credentials.
+  runners, embeds the Windows icon on Windows, assembles and ad-hoc signs the
+  application on macOS, packages all downloads on Ubuntu, verifies checksums, and
+  publishes with the workflow token. Packaging tools and AppImage runtimes are
+  version-pinned and checksum-verified. Ordinary validation requires no
+  credentials.
 - Public GitHub repository and `origin`:
   `https://github.com/rztaylor/DiskOrbit`.
 - Releases are tag-driven only after all declared checks pass. Failed or partial
