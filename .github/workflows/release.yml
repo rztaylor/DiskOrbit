@@ -93,10 +93,51 @@ jobs:
           CGO_ENABLED=0 GOOS="$TARGET_OS" GOARCH="$TARGET_ARCH" go build -trimpath \
             -ldflags "-s -w -X github.com/rztaylor/diskorbit/internal/buildinfo.Version=$GITHUB_REF_NAME -X github.com/rztaylor/diskorbit/internal/buildinfo.Commit=$GITHUB_SHA -X github.com/rztaylor/diskorbit/internal/buildinfo.BuildDate=$build_date" \
             -o "out/$OUTPUT_NAME" ./cmd/diskorbit
+      - name: Build icon-bearing Windows desktop executable
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          TARGET_ARCH: ${{ matrix.architecture }}
+        run: |
+          resource_version=${GITHUB_REF_NAME#v}
+          resource_version=${resource_version%%[-+]*}
+          go run github.com/tc-hib/go-winres@v0.3.3 simply \
+            --arch "$TARGET_ARCH" \
+            --out cmd/diskorbit/rsrc \
+            --manifest gui \
+            --file-description "Local disk usage analyser" \
+            --product-name DiskOrbit \
+            --copyright "Copyright (c) 2026 Robert Taylor" \
+            --original-filename DiskOrbit.exe \
+            --icon assets/packaging/windows/diskorbit.ico \
+            --file-version "$resource_version" \
+            --product-version "$resource_version"
+          build_date=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          mkdir -p out/desktop
+          CGO_ENABLED=0 GOOS=windows GOARCH="$TARGET_ARCH" go build -trimpath \
+            -ldflags "-H=windowsgui -s -w -X github.com/rztaylor/diskorbit/internal/buildinfo.Version=$GITHUB_REF_NAME -X github.com/rztaylor/diskorbit/internal/buildinfo.Commit=$GITHUB_SHA -X github.com/rztaylor/diskorbit/internal/buildinfo.BuildDate=$build_date" \
+            -o out/desktop/DiskOrbit.exe ./cmd/diskorbit
+      - name: Build ad-hoc signed macOS application
+        if: runner.os == 'macOS'
+        run: scripts/build-macos-app.sh "$GITHUB_REF_NAME" out/diskorbit out/desktop/DiskOrbit.app.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: binary-${{ matrix.platform }}-${{ matrix.architecture }}
           path: out/${{ matrix.executable }}
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: runner.os == 'Windows'
+        with:
+          name: desktop-${{ matrix.platform }}-${{ matrix.architecture }}
+          path: out/desktop/DiskOrbit.exe
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: runner.os == 'macOS'
+        with:
+          name: desktop-${{ matrix.platform }}-${{ matrix.architecture }}
+          path: out/desktop/DiskOrbit.app.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -113,10 +154,40 @@ jobs:
         with:
           pattern: binary-*
           path: release-binaries
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: desktop-*
+          path: desktop-binaries
+      - name: Download verified AppImage packaging tools
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/diskorbit-appimage-tools"
+          scripts/verify-packaging-tools.sh \
+            "$RUNNER_TEMP/diskorbit-appimage-tools/appimagetool" \
+            "$RUNNER_TEMP/diskorbit-appimage-tools/runtime-x86_64" \
+            "$RUNNER_TEMP/diskorbit-appimage-tools/runtime-aarch64"
+          {
+            echo "APPIMAGETOOL=$RUNNER_TEMP/diskorbit-appimage-tools/appimagetool"
+            echo "APPIMAGE_RUNTIME_AMD64=$RUNNER_TEMP/diskorbit-appimage-tools/runtime-x86_64"
+            echo "APPIMAGE_RUNTIME_ARM64=$RUNNER_TEMP/diskorbit-appimage-tools/runtime-aarch64"
+          } >> "$GITHUB_ENV"
       - name: Package and verify artifacts
-        run: scripts/package-artifacts.sh "$GITHUB_REF_NAME" release-binaries dist
+        run: scripts/package-artifacts.sh "$GITHUB_REF_NAME" release-binaries desktop-binaries dist
       - name: Derive release notes
-        run: scripts/release-notes.sh "$GITHUB_REF_NAME" > release-notes.md
+        run: |
+          scripts/release-notes.sh "$GITHUB_REF_NAME" > release-notes.md
+          cat >> release-notes.md <<'EOF'
+
+          ## Download integrity and operating-system prompts
+
+          DiskOrbit downloads are not signed by an identified publisher or
+          notarised. The macOS application has only an ad-hoc signature, which
+          does not say who built it. Verify the
+          selected file against `SHA256SUMS`. Windows SmartScreen, macOS
+          Gatekeeper, or the Linux desktop may ask you to confirm that you trust
+          the download; Linux may also require marking an AppImage executable.
+          The matching terminal archive remains available for diagnostics.
+          EOF
       - name: Refuse release replacement
         env:
           GH_TOKEN: ${{ github.token }}
