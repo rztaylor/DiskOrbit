@@ -1,5 +1,17 @@
 # Troubleshooting DiskOrbit
 
+## A downloaded application is blocked or will not launch
+
+DiskOrbit's pre-release downloads are not code-signed or notarised. First
+verify the downloaded file against `SHA256SUMS` on the same GitHub Release.
+Then use the operating system's normal trust flow if Windows SmartScreen,
+macOS Gatekeeper, or your Linux desktop asks you to confirm the download.
+Linux may also require enabling the AppImage's executable permission.
+
+Do not disable system-wide download protection. If the desktop package still
+does not start, use the matching terminal archive: it runs the same application
+but keeps the manual browser URL and startup diagnostics visible.
+
 ## The browser did not open
 
 DiskOrbit prints a manual URL to stderr when automatic browser launch fails.

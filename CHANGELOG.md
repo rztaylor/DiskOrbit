@@ -67,6 +67,9 @@ project uses [Semantic Versioning](https://semver.org/).
 - Added Biome frontend linting, GitHub pull-request CI, real-browser lifecycle
   validation, six native release builds, deterministic ZIP/tar.gz packaging,
   embedded version metadata, SHA-256 checksums, and changelog-derived releases.
+- Added icon-bearing desktop release packages for all six native targets:
+  Windows GUI executables, macOS application bundles, and Linux AppImages,
+  published alongside the existing terminal archives with shared checksums.
 
 ### Changed
 
@@ -79,6 +82,9 @@ project uses [Semantic Versioning](https://semver.org/).
 - Adopted the selected colourful radial-orbit identity across the README,
   browser favicon and in-app header, with reusable Windows, macOS, and Linux
   packaging assets derived from the approved high-resolution artwork.
+- Kept terminal archives as the diagnostic and scripting fallback while making
+  direct graphical launch the additional release option; all packages continue
+  to use the installed browser rather than bundling a desktop webview.
 - Made allocated size the default view so the initial visualisation reflects
   the storage capacity users are trying to reclaim; logical size remains
   selectable.
@@ -184,5 +190,10 @@ project uses [Semantic Versioning](https://semver.org/).
   published advisories.
 - Pinned GitHub Actions dependencies to resolved commits and granted release
   write permission only to the final publishing job.
+- Pinned Windows resource and Linux AppImage packaging tools, and verify the
+  downloaded AppImage builder and runtimes by SHA-256 before execution.
 - Blocked public tag publishing until an owner-selected `LICENSE` and matching
   changelog version section exist.
+- Desktop packages remain unsigned and unnotarised; release guidance retains
+  operating-system trust prompts, checksum verification, and the terminal
+  fallback instead of bypassing download protections.

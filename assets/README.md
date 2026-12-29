@@ -9,10 +9,12 @@ Shipping copies and packaging inputs are organised by consumer:
 
 - `frontend/public/` contains a PNG favicon, multi-size ICO fallback, and Apple
   touch icon embedded with the browser frontend;
-- `packaging/windows/diskorbit.ico` contains 16–256 px Windows icon entries;
-- `packaging/macos/diskorbit.icns` contains the macOS icon family;
-- `packaging/linux/hicolor/` contains standard PNG sizes for a future desktop
-  entry or application package.
+- `packaging/windows/diskorbit.ico` contains the 16–256 px icon family embedded
+  in the Windows desktop executable;
+- `packaging/macos/` contains the icon family and application-bundle property
+  list used to package `DiskOrbit.app`;
+- `packaging/linux/` contains the AppImage launcher, `Terminal=false` desktop
+  entry, and standard hicolor PNG sizes.
 
 When the mark changes, update the canonical PNG first, render a new 1024 px
 RGBA packaging master, regenerate every derived format, and inspect both the

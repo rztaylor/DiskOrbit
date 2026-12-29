@@ -16,8 +16,8 @@ your existing browser. Filesystem data stays on your machine: there is no
 account, cloud service, telemetry, runtime Node dependency, or destructive file
 operation.
 
-> **Project status:** feature-complete pre-release. Source builds are supported;
-> signed installers and public release archives are not available yet.
+> **Project status:** feature-complete pre-release. Tagged GitHub Releases
+> provide unsigned native downloads; source builds remain supported.
 
 ## Highlights
 
@@ -32,6 +32,28 @@ operation.
   supplied paths.
 - Authenticated loopback-only browser access and clean browser-bound lifetime.
 - Persisted appearance and chart preferences, with no saved scan history.
+
+## Download a release
+
+[GitHub Releases](https://github.com/rztaylor/DiskOrbit/releases) provide two
+choices for every supported Windows, macOS, and Linux amd64/arm64 target:
+
+| Platform | Desktop launch | Terminal fallback |
+| --- | --- | --- |
+| Windows | `_windows_<arch>_desktop.zip` containing icon-bearing `DiskOrbit.exe` | `_windows_<arch>.zip` |
+| macOS | `_darwin_<arch>_desktop.zip` containing `DiskOrbit.app` | `_darwin_<arch>.tar.gz` |
+| Linux | `_linux_<arch>.AppImage` with an icon and `Terminal=false` desktop entry | `_linux_<arch>.tar.gz` |
+
+The desktop packages run the same local executable and open the embedded
+interface in your installed browser. They do not contain a webview, installer,
+background service, or updater.
+
+These pre-release downloads are not code-signed or notarised. Windows
+SmartScreen, macOS Gatekeeper, or the Linux desktop may therefore ask you to
+confirm that you trust the download; Linux may also require marking the
+AppImage executable. Check the downloaded file against `SHA256SUMS` before
+running it. If a desktop launch cannot open the browser or show a useful error,
+run the matching terminal archive to see the recovery URL and diagnostics.
 
 ## Run from source
 

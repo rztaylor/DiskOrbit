@@ -49,6 +49,12 @@ Release policy, native target runners, archive naming, and remaining owner
 setup are documented in
 [`../ops/release-governance.md`](../ops/release-governance.md). The release-note
 extractor can be checked without publishing with
-`scripts/release-notes.sh Unreleased`. `scripts/package-artifacts.sh` is a
-Linux publishing helper that expects the six workflow binary directories; it
-does not build or upload anything itself.
+`scripts/release-notes.sh Unreleased`. `scripts/package-artifacts.sh` is the
+Linux publishing helper that expects the six workflow binary directories and
+the two Windows GUI-executable directories. It packages the terminal archives,
+macOS application bundles, and Linux AppImages after the workflow supplies
+checksum-verified AppImage tools; it does not build Go binaries or upload
+anything itself. `scripts/test-package-artifacts.sh` validates that contract
+locally with inert fixture executables and a fake AppImage builder.
+`scripts/verify-packaging-tools.sh` owns the pinned AppImage downloads and
+digests used by the hosted publish job.

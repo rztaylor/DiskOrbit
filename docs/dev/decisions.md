@@ -1,5 +1,20 @@
 # Decisions
 
+## 2026-08-13 — Additive desktop launch packages
+
+Keep the six terminal archives as the diagnostic and scripting contract, and
+add desktop-launch packages without replacing the browser runtime: an
+icon-bearing GUI-subsystem executable for Windows, an icon-bearing `.app`
+bundle for macOS, and an icon-bearing AppImage with `Terminal=false` for Linux.
+All variants contain the same Go application and embedded frontend. This gives
+normal graphical launching and native program icons without introducing a
+webview, installer, updater, background service, or second application layer.
+
+Publish all twelve target downloads under the same immutable tag workflow and
+cover them with one checksum manifest. Keep signing and notarisation as an
+explicit future enhancement; retain terminal variants because they expose the
+manual browser URL and diagnostics when a graphical launch fails.
+
 ## 2026-08-12 — MIT licence
 
 License DiskOrbit under the MIT License with Robert Taylor as the copyright
