@@ -26,6 +26,14 @@ for architecture in amd64 arm64; do
   artifact_directory="$desktop_directory/desktop-windows-$architecture"
   mkdir -p "$artifact_directory"
   printf 'desktop windows-%s\n' "$architecture" > "$artifact_directory/DiskOrbit.exe"
+
+  artifact_directory="$desktop_directory/desktop-darwin-$architecture"
+  bundle_contents="$test_workspace/bundle/DiskOrbit.app/Contents"
+  mkdir -p "$artifact_directory" "$bundle_contents/MacOS" "$bundle_contents/_CodeSignature"
+  printf 'desktop darwin-%s\n' "$architecture" > "$bundle_contents/MacOS/DiskOrbit"
+  chmod 0755 "$bundle_contents/MacOS/DiskOrbit"
+  printf 'signature fixture\n' > "$bundle_contents/_CodeSignature/CodeResources"
+  (cd "$test_workspace/bundle" && zip -q -r "$artifact_directory/DiskOrbit.app.zip" DiskOrbit.app)
 done
 
 runtime_amd64="$test_workspace/runtime-x86_64"
@@ -63,11 +71,22 @@ actual_files=$(find "$output_directory" -maxdepth 1 -type f -exec basename {} \;
 }
 
 unzip -Z1 "$output_directory/diskorbit_1.2.3-beta.1_windows_amd64_desktop.zip" | grep -Fx 'DiskOrbit.exe' >/dev/null
-unzip -Z1 "$output_directory/diskorbit_1.2.3-beta.1_darwin_arm64_desktop.zip" | grep -Fx 'DiskOrbit.app/Contents/MacOS/DiskOrbit' >/dev/null
-unzip -Z1 "$output_directory/diskorbit_1.2.3-beta.1_darwin_arm64_desktop.zip" | grep -Fx 'DiskOrbit.app/Contents/Resources/diskorbit.icns' >/dev/null
-unzip -p "$output_directory/diskorbit_1.2.3-beta.1_darwin_arm64_desktop.zip" DiskOrbit.app/Contents/Info.plist | grep -F '<string>1.2.3</string>' >/dev/null
+for architecture in amd64 arm64; do
+  cmp "$desktop_directory/desktop-darwin-$architecture/DiskOrbit.app.zip" \
+    "$output_directory/diskorbit_1.2.3-beta.1_darwin_${architecture}_desktop.zip"
+done
 unzip -ZTs "$output_directory/diskorbit_1.2.3-beta.1_darwin_arm64_desktop.zip" | grep -E '^-rwxr-xr-x .*DiskOrbit.app/Contents/MacOS/DiskOrbit$' >/dev/null
 tar -tzf "$output_directory/diskorbit_1.2.3-beta.1_linux_amd64.tar.gz" | grep -Fx 'diskorbit' >/dev/null
 [ "$(cat "$output_directory/diskorbit_1.2.3-beta.1_linux_amd64.AppImage")" = x86_64 ]
 [ "$(cat "$output_directory/diskorbit_1.2.3-beta.1_linux_arm64.AppImage")" = aarch64 ]
 (cd "$output_directory" && sha256sum -c SHA256SUMS >/dev/null)
+
+zip -q -d "$desktop_directory/desktop-darwin-arm64/DiskOrbit.app.zip" 'DiskOrbit.app/Contents/_CodeSignature/*'
+if APPIMAGETOOL="$project_root/scripts/testdata/fake-appimagetool.sh" \
+  APPIMAGE_RUNTIME_AMD64="$runtime_amd64" \
+  APPIMAGE_RUNTIME_ARM64="$runtime_arm64" \
+  "$project_root/scripts/package-artifacts.sh" v1.2.3 "$binary_directory" "$desktop_directory" \
+  "$test_workspace/unsigned-dist" >/dev/null 2>&1; then
+  echo "packaging accepted an unsigned macOS application" >&2
+  exit 1
+fi

@@ -23,8 +23,10 @@ A candidate is blocked by:
 - an existing GitHub Release for the same tag.
 
 Skipped validation is recorded as a blocker, not treated as passing evidence.
-Signing and notarisation are optional future enhancements and must never be
-simulated or bypassed. Until they exist, release notes must retain the unsigned
+Publisher signing and notarisation are optional future enhancements and must
+never be simulated or bypassed. The macOS application has an ad-hoc signature
+only because macOS rejects an unsealed arm64 bundle; never present it as
+publisher identity. Until they exist, release notes must retain the unsigned
 binary warning: checksums establish integrity, not publisher identity.
 
 ## Candidate procedure
@@ -41,9 +43,10 @@ binary warning: checksums establish integrity, not publisher identity.
    and builds each target on a native GitHub-hosted runner:
    Windows amd64/arm64, macOS amd64/arm64, and Linux amd64/arm64. The Windows
    jobs also build an icon-bearing GUI-subsystem executable with a pinned
-   resource compiler.
+   resource compiler. The macOS jobs assemble, ad-hoc sign, zip, and verify the
+   application bundle, and fail if its extracted signature is invalid.
 6. The publish job packages the six terminal archives plus Windows desktop
-   ZIPs, macOS application-bundle ZIPs, and Linux AppImages. It downloads the
+   ZIPs, the signed macOS application ZIPs, and Linux AppImages. It downloads the
    pinned AppImage builder and architecture runtimes, verifies their SHA-256
    digests before execution, builds `SHA256SUMS` for all twelve downloads, and
    verifies every checksum.

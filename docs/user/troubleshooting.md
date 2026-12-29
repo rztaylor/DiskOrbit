@@ -2,7 +2,8 @@
 
 ## A downloaded application is blocked or will not launch
 
-DiskOrbit's pre-release downloads are not code-signed or notarised. First
+DiskOrbit's pre-release downloads are not signed by an identified publisher or
+notarised. First
 verify the downloaded file against `SHA256SUMS` on the same GitHub Release.
 Then use the operating system's normal trust flow if Windows SmartScreen,
 macOS Gatekeeper, or your Linux desktop asks you to confirm the download.

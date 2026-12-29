@@ -54,17 +54,14 @@ for architecture in amd64 arm64; do
   rm "$package_workspace/DiskOrbit.exe"
 done
 
-bundle_version=${version%%[-+]*}
 for architecture in amd64 arm64; do
-  source_binary="$binary_directory/binary-darwin-$architecture/diskorbit"
-  app_directory="$package_workspace/DiskOrbit.app"
-  mkdir -p "$app_directory/Contents/MacOS" "$app_directory/Contents/Resources"
-  cp "$source_binary" "$app_directory/Contents/MacOS/DiskOrbit"
-  chmod 0755 "$app_directory/Contents/MacOS/DiskOrbit"
-  cp "$project_root/assets/packaging/macos/diskorbit.icns" "$app_directory/Contents/Resources/diskorbit.icns"
-  sed "s/@VERSION@/$bundle_version/g" "$project_root/assets/packaging/macos/Info.plist" > "$app_directory/Contents/Info.plist"
-  (cd "$package_workspace" && zip -q -9 -r "$output_directory/diskorbit_${version}_darwin_${architecture}_desktop.zip" DiskOrbit.app)
-  rm -rf "$app_directory"
+  source_archive="$desktop_directory/desktop-darwin-$architecture/DiskOrbit.app.zip"
+  [ -f "$source_archive" ] || { echo "missing macOS application archive: $source_archive" >&2; exit 1; }
+  unzip -Z1 "$source_archive" | grep -Fx 'DiskOrbit.app/Contents/_CodeSignature/CodeResources' >/dev/null || {
+    echo "macOS application is not signed as a bundle: $source_archive" >&2
+    exit 1
+  }
+  cp "$source_archive" "$output_directory/diskorbit_${version}_darwin_${architecture}_desktop.zip"
 done
 
 : "${APPIMAGETOOL:?APPIMAGETOOL must point to the verified appimagetool executable}"

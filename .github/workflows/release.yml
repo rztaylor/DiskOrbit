@@ -117,6 +117,9 @@ jobs:
           CGO_ENABLED=0 GOOS=windows GOARCH="$TARGET_ARCH" go build -trimpath \
             -ldflags "-H=windowsgui -s -w -X github.com/rztaylor/diskorbit/internal/buildinfo.Version=$GITHUB_REF_NAME -X github.com/rztaylor/diskorbit/internal/buildinfo.Commit=$GITHUB_SHA -X github.com/rztaylor/diskorbit/internal/buildinfo.BuildDate=$build_date" \
             -o out/desktop/DiskOrbit.exe ./cmd/diskorbit
+      - name: Build ad-hoc signed macOS application
+        if: runner.os == 'macOS'
+        run: scripts/build-macos-app.sh "$GITHUB_REF_NAME" out/diskorbit out/desktop/DiskOrbit.app.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: binary-${{ matrix.platform }}-${{ matrix.architecture }}
@@ -128,6 +131,13 @@ jobs:
         with:
           name: desktop-${{ matrix.platform }}-${{ matrix.architecture }}
           path: out/desktop/DiskOrbit.exe
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: runner.os == 'macOS'
+        with:
+          name: desktop-${{ matrix.platform }}-${{ matrix.architecture }}
+          path: out/desktop/DiskOrbit.app.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -170,7 +180,9 @@ jobs:
 
           ## Download integrity and operating-system prompts
 
-          DiskOrbit downloads are not code-signed or notarised. Verify the
+          DiskOrbit downloads are not signed by an identified publisher or
+          notarised. The macOS application has only an ad-hoc signature, which
+          does not say who built it. Verify the
           selected file against `SHA256SUMS`. Windows SmartScreen, macOS
           Gatekeeper, or the Linux desktop may ask you to confirm that you trust
           the download; Linux may also require marking an AppImage executable.

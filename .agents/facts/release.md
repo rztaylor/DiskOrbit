@@ -13,12 +13,13 @@
   while macOS and Linux use `.tar.gz`. Desktop names add `_desktop.zip` for an
   icon-bearing Windows GUI executable and macOS `.app`; Linux uses `.AppImage`.
   A single `SHA256SUMS` covers all twelve downloads.
-- Signing and notarisation are optional future enhancements and are not build
-  requirements. Checksums provide integrity but not publisher identity.
+- Publisher signing and notarisation are optional future enhancements and are not build
+  requirements. Checksums provide integrity but not publisher identity. The
+  macOS application is ad-hoc signed on macOS runners for bundle validity only.
 - Hosted workflow: `.github/workflows/release.yml`, triggered by `v*` tags. It
   validates policy and a real browser, builds on six native GitHub-hosted
-  runners, embeds the Windows icon on Windows, packages the console archives,
-  macOS bundles, and Linux AppImages on Ubuntu, verifies checksums, and
+  runners, embeds the Windows icon on Windows, assembles and ad-hoc signs the
+  application on macOS, packages all downloads on Ubuntu, verifies checksums, and
   publishes with the workflow token. Packaging tools and AppImage runtimes are
   version-pinned and checksum-verified. Ordinary validation requires no
   credentials.

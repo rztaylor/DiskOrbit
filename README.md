@@ -48,7 +48,9 @@ The desktop packages run the same local executable and open the embedded
 interface in your installed browser. They do not contain a webview, installer,
 background service, or updater.
 
-These pre-release downloads are not code-signed or notarised. Windows
+These pre-release downloads are not signed by an identified publisher or
+notarised. `DiskOrbit.app` carries only an ad-hoc signature, which keeps the
+application bundle valid but does not say who built it. Windows
 SmartScreen, macOS Gatekeeper, or the Linux desktop may therefore ask you to
 confirm that you trust the download; Linux may also require marking the
 AppImage executable. Check the downloaded file against `SHA256SUMS` before

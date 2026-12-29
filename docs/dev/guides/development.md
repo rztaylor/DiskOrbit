@@ -51,10 +51,13 @@ setup are documented in
 extractor can be checked without publishing with
 `scripts/release-notes.sh Unreleased`. `scripts/package-artifacts.sh` is the
 Linux publishing helper that expects the six workflow binary directories and
-the two Windows GUI-executable directories. It packages the terminal archives,
-macOS application bundles, and Linux AppImages after the workflow supplies
+the Windows GUI-executable and macOS application directories. It packages the
+terminal archives, signed macOS bundles, and Linux AppImages after the workflow supplies
 checksum-verified AppImage tools; it does not build Go binaries or upload
 anything itself. `scripts/test-package-artifacts.sh` validates that contract
 locally with inert fixture executables and a fake AppImage builder.
+`scripts/build-macos-app.sh` assembles, ad-hoc signs, zips, and verifies
+`DiskOrbit.app`; it needs macOS, so `scripts/test-build-macos-app.sh` skips on
+other systems, including the Linux CI runner.
 `scripts/verify-packaging-tools.sh` owns the pinned AppImage downloads and
 digests used by the hosted publish job.

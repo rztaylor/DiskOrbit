@@ -194,6 +194,8 @@ project uses [Semantic Versioning](https://semver.org/).
   downloaded AppImage builder and runtimes by SHA-256 before execution.
 - Blocked public tag publishing until an owner-selected `LICENSE` and matching
   changelog version section exist.
-- Desktop packages remain unsigned and unnotarised; release guidance retains
+- Ad-hoc signed the macOS application so its bundle signature is valid on Apple
+  Silicon; this does not identify the publisher.
+- Desktop packages have no publisher signature or notarisation; release guidance retains
   operating-system trust prompts, checksum verification, and the terminal
   fallback instead of bypassing download protections.
